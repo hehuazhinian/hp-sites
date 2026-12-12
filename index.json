@@ -41,6 +41,16 @@
       "file": "pektino.js",
       "sha256": "dc6296682daf0d71eedb95f47e4cf94df08b8ff393902bbf053519887492b9eb",
       "apiVersion": 2
+    },
+    {
+      "key": "shubao_novel",
+      "name": "书包小说网",
+      "version": "1.0.0",
+      "minAppVersion": "0.15.6",
+      "description": "书包小说网小说搜索、分类浏览与正文阅读。",
+      "file": "shubao_novel.js",
+      "sha256": "128f14816d1e005630bc0bd7480dc9b20d8e3ab6d3c9fde855d9be3797b5b9c3",
+      "apiVersion": 2
     }
   ]
 }
