@@ -185,7 +185,7 @@
       }
       if (!/^https:\/\//i.test(mediaUrl)) throw Park.error('UNSUPPORTED', '详情页中没有找到可播放的 MP4 地址');
       return [{ label: videoQuality(mediaUrl) ? videoQuality(mediaUrl) + 'p' : 'MP4',
-        quality: videoQuality(mediaUrl), url: mediaUrl, headers: { Referer: BASE + '/' }, preferred: true }];
+        quality: videoQuality(mediaUrl), url: mediaUrl, preferred: true }];
     },
   });
 })();
