@@ -199,7 +199,7 @@
   Park.register({
     key: 'acggdn',
     name: '逆次元',
-    version: '1.2.0',
+    version: '1.3.0',
     minAppVersion: '0.15.6',
     type: 'comic',
     category: 'gallery',
@@ -226,7 +226,20 @@
       };
     }),
 
-    searchHint: '输入标签、角色或作品名，走站内搜索',
+    searchHint: '先选分类再搜；选「全部」会并行搜所有分类，稍慢',
+
+    // 搜索面板里的分类下拉：选哪个就在哪个频道里搜，跟网页版一致
+    searchFilters: [
+      {
+        key: 'classid',
+        label: '分类',
+        type: 'select',
+        default: '0',
+        values: [{ value: '0', label: '全部' }].concat(CATEGORIES.map(function (category) {
+          return { value: String(category.id), label: category.label };
+        })),
+      },
+    ],
 
     settings: [
       {
@@ -266,14 +279,34 @@
       const seen = new Set();
       let hasNext = false;
       const self = this;
-      // 站点搜索按频道（classid）分开，这里并行发，避免串成十几秒
-      const docs = await Promise.all(CATEGORIES.map(function (category) {
+
+      // 用户在搜索面板选的分类（classid）；缺省或 '0' 表示全部
+      const picked = String(
+        (req && req.filters && req.filters.classid) ||
+        (req && req.options && req.options.classid) ||
+        '0'
+      );
+      let targets = CATEGORIES;
+      if (picked && picked !== '0') {
+        const one = CATEGORIES.filter(function (category) { return String(category.id) === picked; });
+        if (!one.length) throw Park.error('CONFIG', '未知分类');
+        targets = one;
+      }
+
+      // 站点搜索按频道（classid）分开；只有「全部」才并行发，避免串成十几秒
+      const docs = await Promise.all(targets.map(function (category) {
         return searchDoc(self, category.id, keyword, page)
           .then(function (doc) { return { doc: doc, category: category }; })
-          .catch(function () { return { doc: null, category: category }; });
+          .catch(function (error) {
+            return { doc: null, category: category, error: error };
+          });
       }));
+      let failed = 0;
       for (const entry of docs) {
-        if (!entry.doc) continue;
+        if (!entry.doc) {
+          if (entry.error) failed += 1;
+          continue;
+        }
         for (const item of parseItems(entry.doc, entry.category.label)) {
           if (seen.has(item.id)) continue;
           seen.add(item.id);
@@ -281,7 +314,14 @@
         }
         if (hasMorePages(entry.doc)) hasNext = true;
       }
-      if (!merged.length && page === 1) throw Park.error('NOT_FOUND', '没有搜到相关内容');
+      if (!merged.length && page === 1) {
+        if (targets.length === 1) {
+          throw Park.error('NOT_FOUND', '「{label}」分类里没有搜到「{keyword}」', {
+            params: { label: targets[0].label, keyword: keyword },
+          });
+        }
+        throw Park.error('NOT_FOUND', '没有搜到相关内容');
+      }
       return { items: merged, hasNext: hasNext };
     },
 

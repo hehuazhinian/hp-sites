@@ -5,21 +5,21 @@
     {
       "key": "acggdn",
       "name": "逆次元",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "minAppVersion": "0.14.0",
       "description": "COS、套图、CG、本子与漫画的图集站，支持分类浏览、站内搜索与整套阅读。",
       "file": "acggdn.js",
-      "sha256": "43ee2fb9ef901049da9b18c10a0e1d816d1b8325d12cce902bae59dd5491008b",
+      "sha256": "16aedc231c3aa1be825d88a5a54a2bf18443e858466fd82b211a280790449e51",
       "apiVersion": 2
     },
     {
       "key": "acggdnvideo",
       "name": "逆次元 · 影音",
-      "version": "1.6.0",
+      "version": "1.6.1",
       "minAppVersion": "0.14.0",
       "description": "里番、3D 与同人动画频道，直连 MP4 多清晰度播放，支持系列选集。",
       "file": "acggdn_video.js",
-      "sha256": "1631f4deccd56477e2cb5919cd4db5ec527e9667d5f7ba08c205041a1d861a3e",
+      "sha256": "fbba059abf55ca22c16a8416d3d1bfefb864f1be0ec681a9548473671b8bf385",
       "apiVersion": 2
     }
   ]
