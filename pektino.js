@@ -20,7 +20,7 @@
   function strip(value) { return Park.html.strip(String(value == null ? '' : value)); }
   function pageNumber(req) { return Math.max(1, Math.floor(Number(req && req.page) || 1)); }
   async function getText(source, url) {
-    const response = await source.http.get(url, { timeout: 30000 });
+    const response = await source.http.get(url, { headers: { Referer: BASE + '/' }, timeout: 30000 });
     if (response.status === 404) throw Park.error('NOT_FOUND', '页面不存在');
     source.http.ensureOk(response);
     return String(response.body || '');
@@ -89,7 +89,7 @@
   function toCard(item, category) {
     if (!item || !item.url_cd || !item.thumbnail) return null;
     return { id: String(item.url_cd), title: displayTitle(item), cover: String(item.thumbnail),
-      category: category, tags: [], mediaKind: 'video' };
+      coverHeaders: { Referer: BASE + '/' }, category: category, tags: [], mediaKind: 'video' };
   }
   function pageUrl(range, sort, page) {
     const path = range.path === '/' ? '/' : '/' + range.path;
@@ -117,6 +117,7 @@
     description: 'Pektino 的 X(Twitter) 视频日榜、周榜、月榜与总榜，支持多种排序及直链播放。',
     homepage: BASE + '/en', domains: ['pektino.com'],
     network: { mode: 'native', vpnHint: true },
+    imageHeaders: { Referer: BASE + '/' },
     media: { mode: 'native', scope: 'session', origin: BASE },
     linkPatterns: ['pektino\\.com/(?:[a-z]{2}(?:-[A-Z]{2})?/)?movie/([A-Za-z0-9_-]+)'],
     idPattern: '^[A-Za-z0-9_-]{6,}$', defaultFeed: 'weekly_favorite',
@@ -184,7 +185,7 @@
       }
       if (!/^https:\/\//i.test(mediaUrl)) throw Park.error('UNSUPPORTED', '详情页中没有找到可播放的 MP4 地址');
       return [{ label: videoQuality(mediaUrl) ? videoQuality(mediaUrl) + 'p' : 'MP4',
-        quality: videoQuality(mediaUrl), url: mediaUrl, preferred: true }];
+        quality: videoQuality(mediaUrl), url: mediaUrl, headers: { Referer: BASE + '/' }, preferred: true }];
     },
   });
 })();
