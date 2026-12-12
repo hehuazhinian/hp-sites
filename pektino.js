@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const BASE = 'https://pektino.com';
-  const LANG = 'zh-CN';
+  const LANG = 'en';
   const SORTS = [
     { key: 'favorite', label: '收藏数' },
     { key: 'pv', label: '播放量' },
