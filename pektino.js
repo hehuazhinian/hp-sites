@@ -112,13 +112,13 @@
     return match ? Math.max(Number(match[1]), Number(match[2])) : 0;
   }
   Park.register({
-    key: 'pektino', name: 'Pektino · X 视频榜', version: '1.0.0', minAppVersion: '0.15.6',
+    key: 'pektino', name: 'Pektino · X 视频榜', version: '1.0.1', minAppVersion: '0.15.6',
     type: 'video', category: 'adult', color: '#D94A73', language: 'zh-Hans',
     description: 'Pektino 的 X(Twitter) 视频日榜、周榜、月榜与总榜，支持多种排序及直链播放。',
     homepage: BASE + '/en', domains: ['pektino.com'],
     network: { mode: 'native', vpnHint: true },
     imageHeaders: { Referer: BASE + '/' },
-    media: { mode: 'native', scope: 'session', origin: BASE },
+    media: { mode: 'native', scope: 'session', origin: BASE, referrerDomains: ['x.com'] },
     linkPatterns: ['pektino\\.com/(?:[a-z]{2}(?:-[A-Z]{2})?/)?movie/([A-Za-z0-9_-]+)'],
     idPattern: '^[A-Za-z0-9_-]{6,}$', defaultFeed: 'weekly_favorite',
     feeds: sortFeeds(),
@@ -185,7 +185,7 @@
       }
       if (!/^https:\/\//i.test(mediaUrl)) throw Park.error('UNSUPPORTED', '详情页中没有找到可播放的 MP4 地址');
       return [{ label: videoQuality(mediaUrl) ? videoQuality(mediaUrl) + 'p' : 'MP4',
-        quality: videoQuality(mediaUrl), url: mediaUrl, preferred: true }];
+        quality: videoQuality(mediaUrl), url: mediaUrl, headers: { Referer: 'https://x.com/' }, preferred: true }];
     },
   });
 })();
