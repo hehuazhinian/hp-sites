@@ -21,6 +21,16 @@
       "file": "acggdn_video.js",
       "sha256": "8478166d9aa0bc37a88e0aa32f24792ac1bce9cfd885ec3c3b7b736f456e4876",
       "apiVersion": 2
+    },
+    {
+      "key": "asao",
+      "name": "ASMR耳骚",
+      "version": "1.0.0",
+      "minAppVersion": "0.14.0",
+      "description": "中文 ASMR 音声合集，按作者分组，支持多轨连续播放与全站搜索。",
+      "file": "asao.js",
+      "sha256": "c5dac245704166abafb5d71de1c03d8d749276b24d7bb57b6efacfd950cc9b51",
+      "apiVersion": 2
     }
   ]
 }
