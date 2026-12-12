@@ -115,6 +115,21 @@
     return last;
   }
 
+  // 站点的「最多观看」排序：帝国CMS 按 onclick 字段排序，等于按播放次数
+  function hotUrl(classid, page) {
+    return BASE + '/e/action/ListInfo.php?page=' + (page - 1) + '&classid=' + classid +
+      '&line=60&tempid=13&orderby=onclick&myorder=0';
+  }
+
+  function lastHotPage(doc) {
+    let last = 0;
+    for (const anchor of doc.querySelectorAll('a[href*="ListInfo.php"]')) {
+      const match = /[?&]page=(\d+)/.exec(anchor.getAttribute('href') || '');
+      if (match) last = Math.max(last, Number(match[1]));
+    }
+    return last;
+  }
+
   // 从详情页 HTML 里取 DPlayer 的清晰度列表；取不到配对时退回全页扫 .mp4
   function qualityList(html) {
     const list = [];
@@ -216,7 +231,7 @@
   Park.register({
     key: 'acggdnvideo',
     name: '逆次元 · 影音',
-    version: '1.6.1',
+    version: '1.7.0',
     minAppVersion: '0.15.6',
     type: 'video',
     category: 'adult',
@@ -245,7 +260,15 @@
         options: [],
         commonFilters: { pages: { range: true } },
       };
-    }),
+    }).concat(CHANNELS.map(function (channel) {
+      // 每个分类再挂一个按热度排序的标签，方便「看哪个看的人多」
+      return {
+        key: 'h' + channel.id,
+        label: channel.label + ' · 最多观看',
+        options: [],
+        commonFilters: { pages: { range: true } },
+      };
+    })),
 
     searchHint: '先选分类再搜；选「全部」会并行搜三个频道，稍慢',
 
@@ -269,16 +292,23 @@
 
     async feed(key, req) {
       const page = Math.max(1, Math.floor(Number(req && req.page) || 1));
+      const hot = key.charAt(0) === 'h';
       let channel = null;
-      for (const candidate of CHANNELS) if ('c' + candidate.id === key) channel = candidate;
+      for (const candidate of CHANNELS) {
+        if ((hot ? 'h' : 'c') + candidate.id === key) channel = candidate;
+      }
       if (!channel) throw Park.error('CONFIG', '未知频道');
-      const doc = await getDoc(this, BASE + '/listinfo-' + channel.id + '-' + (page - 1) + '.html');
+      const url = hot
+        ? hotUrl(channel.id, page)
+        : BASE + '/listinfo-' + channel.id + '-' + (page - 1) + '.html';
+      const doc = await getDoc(this, url);
       const items = parseItems(doc, channel.label);
       if (!items.length) {
         if (page === 1) throw Park.error('NOT_FOUND', '这个分类暂时没有内容');
         return { items: [], hasNext: false };
       }
-      return { items: items, hasNext: page - 1 < lastListPage(doc, channel.id) };
+      const hasNext = hot ? page - 1 < lastHotPage(doc) : page - 1 < lastListPage(doc, channel.id);
+      return { items: items, hasNext: hasNext };
     },
 
     async search(req) {

@@ -160,6 +160,21 @@
     return last;
   }
 
+  // 站点的「最多观看」排序：帝国CMS 按 onclick 字段排序，等于按播放/浏览次数
+  function hotUrl(classid, page) {
+    return BASE + '/e/action/ListInfo.php?page=' + (page - 1) + '&classid=' + classid +
+      '&line=60&tempid=13&orderby=onclick&myorder=0';
+  }
+
+  function lastHotPage(doc) {
+    let last = 0;
+    for (const anchor of doc.querySelectorAll('a[href*="ListInfo.php"]')) {
+      const match = /[?&]page=(\d+)/.exec(anchor.getAttribute('href') || '');
+      if (match) last = Math.max(last, Number(match[1]));
+    }
+    return last;
+  }
+
   // 站点搜索是帝国CMS的 POST 表单（/e/search/index.php），不是标签页
   async function searchDoc(source, classid, keyword, page) {
     const form = {
@@ -199,7 +214,7 @@
   Park.register({
     key: 'acggdn',
     name: '逆次元',
-    version: '1.3.0',
+    version: '1.4.0',
     minAppVersion: '0.15.6',
     type: 'comic',
     category: 'gallery',
@@ -224,7 +239,15 @@
         options: [],
         commonFilters: { pages: { range: true } },
       };
-    }),
+    }).concat(CATEGORIES.map(function (category) {
+      // 每个分类再挂一个按热度排序的标签，方便「看哪个看的人多」
+      return {
+        key: 'h' + category.id,
+        label: category.label + ' · 最多观看',
+        options: [],
+        commonFilters: { pages: { range: true } },
+      };
+    })),
 
     searchHint: '先选分类再搜；选「全部」会并行搜所有分类，稍慢',
 
@@ -258,17 +281,23 @@
 
     async feed(key, req) {
       const page = Math.max(1, Math.floor(Number(req && req.page) || 1));
+      const hot = key.charAt(0) === 'h';
       let category = null;
-      for (const candidate of CATEGORIES) if ('c' + candidate.id === key) category = candidate;
+      for (const candidate of CATEGORIES) {
+        if ((hot ? 'h' : 'c') + candidate.id === key) category = candidate;
+      }
       if (!category) throw Park.error('CONFIG', '未知分类');
-      const url = BASE + '/listinfo-' + category.id + '-' + (page - 1) + '.html';
+      const url = hot
+        ? hotUrl(category.id, page)
+        : BASE + '/listinfo-' + category.id + '-' + (page - 1) + '.html';
       const doc = await getDoc(this, url);
       const items = parseItems(doc, category.label);
       if (!items.length) {
         if (page === 1) throw Park.error('NOT_FOUND', '这个分类暂时没有内容');
         return { items: [], hasNext: false };
       }
-      return { items: items, hasNext: page - 1 < lastListPage(doc, category.id) };
+      const hasNext = hot ? page - 1 < lastHotPage(doc) : page - 1 < lastListPage(doc, category.id);
+      return { items: items, hasNext: hasNext };
     },
 
     async search(req) {
