@@ -35,11 +35,11 @@
     {
       "key": "pektino",
       "name": "Pektino · X 视频榜",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minAppVersion": "0.15.6",
       "description": "Pektino 的 X(Twitter) 视频日榜、周榜、月榜与总榜，支持多种排序及直链播放。",
       "file": "pektino.js",
-      "sha256": "91d1078d43d08d9e027eed7b7f5141d2051c82c8e107d347130f423c5349d52d",
+      "sha256": "d84ff099a7766ffaf00e608300101d6c57745adfdf66da8a8d368039e33902d8",
       "apiVersion": 2
     }
   ]
