@@ -39,7 +39,7 @@
       "minAppVersion": "0.15.6",
       "description": "Pektino 的 X(Twitter) 视频日榜、周榜、月榜与总榜，支持多种排序及直链播放。",
       "file": "pektino.js",
-      "sha256": "4a5ce489cef9303539cf61ee5fa07c051fe179a2279415e8da1c8bd3eabe4924",
+      "sha256": "be3c9b8d79701eaf787d9f5600c43b701436f83bb01b1d4028a28de8f136234c",
       "apiVersion": 2
     }
   ]
